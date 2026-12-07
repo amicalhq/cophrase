@@ -1,0 +1,30 @@
+{
+  "name": "@cophrase/sanitize",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts",
+    "./frame": "./src/frame.ts",
+    "./testing": "./src/testing.ts",
+    "./testing/dark-mode": "./test/dark-mode-fixtures.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "css-tree": "catalog:",
+    "dompurify": "catalog:",
+    "jsdom": "catalog:"
+  },
+  "devDependencies": {
+    "@types/css-tree": "catalog:",
+    "@types/jsdom": "catalog:",
+    "@types/node": "catalog:",
+    "parse5": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,0 +1,13 @@
+node_modules
+dist
+.turbo
+coverage
+.data
+pnpm-lock.yaml
+LICENSE
+*.md
+# Electron Forge build output (apps/desktop) and Playwright results
+apps/desktop/.vite
+apps/desktop/out
+**/test-results/
+**/playwright-report

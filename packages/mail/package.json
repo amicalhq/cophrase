@@ -1,0 +1,39 @@
+{
+  "name": "@cophrase/mail",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "generate:migrations": "drizzle-kit generate --config drizzle.config.ts && prettier --write src/migrations"
+  },
+  "dependencies": {
+    "@cophrase/config": "workspace:*",
+    "@cophrase/contracts": "workspace:*",
+    "@cophrase/db": "workspace:*",
+    "@cophrase/ids": "workspace:*",
+    "@cophrase/mail-providers": "workspace:*",
+    "@cophrase/server": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "tldts": "catalog:",
+    "undici": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@cophrase/client": "workspace:*",
+    "@cophrase/sanitize": "workspace:*",
+    "@types/node": "catalog:",
+    "drizzle-kit": "catalog:",
+    "fastify": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

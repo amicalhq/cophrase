@@ -1,0 +1,68 @@
+{
+  "id": "13ba41d0-d91b-4d21-b2a2-a80b6fa4851e",
+  "prevId": "a8e7b017-804b-426d-8e1f-9948a1999497",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "module_a.items": {
+      "name": "items",
+      "schema": "module_a",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "command_id": {
+          "name": "command_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "items_command_id_commands_id_fk": {
+          "name": "items_command_id_commands_id_fk",
+          "tableFrom": "items",
+          "columnsFrom": ["command_id"],
+          "tableTo": "commands",
+          "columnsTo": ["id"],
+          "onUpdate": "no action",
+          "onDelete": "set null"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {
+    "module_a": "module_a"
+  },
+  "views": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

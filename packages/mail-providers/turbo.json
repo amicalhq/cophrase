@@ -1,0 +1,10 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "env": ["CI"],
+      "passThroughEnv": ["HOME", "DOCKER_HOST", "DOCKER_CONTEXT", "DOCKER_CONFIG"]
+    }
+  }
+}

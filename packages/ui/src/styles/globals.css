@@ -1,0 +1,527 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+
+/*
+ * CoPhrase UI styles. Apps import this once: `import '@cophrase/ui/styles.css'`.
+ * Token values come from `@cophrase/theme` at runtime (ThemeProvider injects them as CSS
+ * variables); this file only maps those variables onto Tailwind and shadcn.
+ */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/inter';
+
+/* Scan this package's components when an app builds with Tailwind. */
+@source "../";
+
+/*
+ * `dark:` applies under `.dark` unless a nearer `.light` wrapper opts back out (used by
+ * the component gallery to show both modes side by side). The root element only ever
+ * carries `.dark`, never `.light`.
+ */
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
+
+@theme inline {
+  --font-sans: var(--cp-font-sans);
+  --font-mono: var(--cp-font-mono);
+
+  /* shadcn variables (values mapped from semantic tokens by @cophrase/theme) */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Semantic tokens, for app components: bg-hover, bg-selected, text-fg-tertiary, ... */
+  --color-app: var(--cp-surface-app);
+  --color-panel: var(--cp-surface-panel);
+  --color-overlay: var(--cp-surface-overlay);
+  --color-hover: var(--cp-surface-hover);
+  --color-selected: var(--cp-surface-selected);
+  --color-fg: var(--cp-text-primary);
+  --color-fg-secondary: var(--cp-text-secondary);
+  --color-fg-tertiary: var(--cp-text-tertiary);
+  --color-fg-faint: var(--cp-text-faint);
+  --color-border-strong: var(--cp-border-strong);
+  --color-frame-border: var(--cp-frame-border);
+  --color-accent-soft: var(--cp-accent-soft);
+  --color-focus: var(--cp-focus);
+  --color-brand: var(--cp-accent);
+  --color-accent-text: var(--cp-accent-text);
+
+  /* Floating layers (values per mode below): bg-backdrop, bg-tooltip, shadow-popover, ... */
+  --color-backdrop: var(--cp-backdrop);
+  --color-tooltip: var(--cp-tooltip);
+  --color-tooltip-foreground: var(--cp-tooltip-foreground);
+  --shadow-popover: var(--cp-shadow-popover);
+  --shadow-dialog: var(--cp-shadow-dialog);
+
+  /* Event palette (calendar): bg-event-blue-soft, border-event-blue, text-event-blue-text */
+  --color-event-red: var(--cp-event-red);
+  --color-event-red-soft: var(--cp-event-red-soft);
+  --color-event-red-text: var(--cp-event-red-text);
+  --color-event-orange: var(--cp-event-orange);
+  --color-event-orange-soft: var(--cp-event-orange-soft);
+  --color-event-orange-text: var(--cp-event-orange-text);
+  --color-event-amber: var(--cp-event-amber);
+  --color-event-amber-soft: var(--cp-event-amber-soft);
+  --color-event-amber-text: var(--cp-event-amber-text);
+  --color-event-yellow: var(--cp-event-yellow);
+  --color-event-yellow-soft: var(--cp-event-yellow-soft);
+  --color-event-yellow-text: var(--cp-event-yellow-text);
+  --color-event-lime: var(--cp-event-lime);
+  --color-event-lime-soft: var(--cp-event-lime-soft);
+  --color-event-lime-text: var(--cp-event-lime-text);
+  --color-event-green: var(--cp-event-green);
+  --color-event-green-soft: var(--cp-event-green-soft);
+  --color-event-green-text: var(--cp-event-green-text);
+  --color-event-teal: var(--cp-event-teal);
+  --color-event-teal-soft: var(--cp-event-teal-soft);
+  --color-event-teal-text: var(--cp-event-teal-text);
+  --color-event-cyan: var(--cp-event-cyan);
+  --color-event-cyan-soft: var(--cp-event-cyan-soft);
+  --color-event-cyan-text: var(--cp-event-cyan-text);
+  --color-event-blue: var(--cp-event-blue);
+  --color-event-blue-soft: var(--cp-event-blue-soft);
+  --color-event-blue-text: var(--cp-event-blue-text);
+  --color-event-indigo: var(--cp-event-indigo);
+  --color-event-indigo-soft: var(--cp-event-indigo-soft);
+  --color-event-indigo-text: var(--cp-event-indigo-text);
+  --color-event-violet: var(--cp-event-violet);
+  --color-event-violet-soft: var(--cp-event-violet-soft);
+  --color-event-violet-text: var(--cp-event-violet-text);
+  --color-event-pink: var(--cp-event-pink);
+  --color-event-pink-soft: var(--cp-event-pink-soft);
+  --color-event-pink-text: var(--cp-event-pink-text);
+  --color-event-gray: var(--cp-event-gray);
+  --color-event-gray-soft: var(--cp-event-gray-soft);
+  --color-event-gray-text: var(--cp-event-gray-text);
+
+  /* Status tones for banners and marks: a warning (couldn't send, a notice that needs you). They
+     reuse the event palette, so every theme has them. */
+  --color-warning: var(--cp-event-amber);
+  --color-warning-soft: var(--cp-event-amber-soft);
+  --color-warning-text: var(--cp-event-amber-text);
+
+  /* Avatar monogram tones (bg-avatar-3 text-avatar-3-text) and the brand logo plate */
+  --color-avatar-1: var(--cp-avatar-1);
+  --color-avatar-1-text: var(--cp-avatar-1-text);
+  --color-avatar-2: var(--cp-avatar-2);
+  --color-avatar-2-text: var(--cp-avatar-2-text);
+  --color-avatar-3: var(--cp-avatar-3);
+  --color-avatar-3-text: var(--cp-avatar-3-text);
+  --color-avatar-4: var(--cp-avatar-4);
+  --color-avatar-4-text: var(--cp-avatar-4-text);
+  --color-avatar-5: var(--cp-avatar-5);
+  --color-avatar-5-text: var(--cp-avatar-5-text);
+  --color-avatar-6: var(--cp-avatar-6);
+  --color-avatar-6-text: var(--cp-avatar-6-text);
+  --color-avatar-7: var(--cp-avatar-7);
+  --color-avatar-7-text: var(--cp-avatar-7-text);
+  --color-avatar-8: var(--cp-avatar-8);
+  --color-avatar-8-text: var(--cp-avatar-8-text);
+  --color-avatar-9: var(--cp-avatar-9);
+  --color-avatar-9-text: var(--cp-avatar-9-text);
+  --color-avatar-10: var(--cp-avatar-10);
+  --color-avatar-10-text: var(--cp-avatar-10-text);
+  --color-avatar-11: var(--cp-avatar-11);
+  --color-avatar-11-text: var(--cp-avatar-11-text);
+  --color-avatar-12: var(--cp-avatar-12);
+  --color-avatar-12-text: var(--cp-avatar-12-text);
+  --color-avatar-plate: var(--cp-avatar-plate);
+
+  /* Calendar: hairline grid lines (border-grid-line), quiet weekend columns (bg-weekend) */
+  --color-grid-line: var(--cp-grid-line);
+  --color-weekend: var(--cp-weekend);
+  /* Month chips show their start time from this width up (@chip:) */
+  --container-chip: 7.5rem;
+  /* Event blocks show the full time range from this width up (@event:) */
+  --container-event: 8.5rem;
+
+  /* Calendar time grid: one hour row (h-hour), the all-day lane (h-lane) */
+  --spacing-hour: var(--cp-hour-height, 3rem);
+  --spacing-lane: 1.375rem;
+
+  /* Density: h-row, h-sidebar-item, h-control, px-gutter, gap-stack */
+  --spacing-row: var(--cp-row-height);
+  --spacing-sidebar-item: var(--cp-sidebar-item-height);
+  --spacing-control: var(--cp-control-height);
+  --spacing-gutter: var(--cp-gutter);
+  --spacing-stack: var(--cp-stack-gap);
+  /* Thread reader: gap between message cards (gap-message) and their padding (p-message) */
+  --spacing-message: var(--cp-message-gap);
+  --spacing-message-pad: var(--cp-message-padding);
+  --spacing-message-pad-end: calc(var(--cp-message-padding) + 0.25rem);
+  /* A collapsed message in a thread (h-message-row) */
+  --spacing-message-row: calc(var(--cp-row-height) + 0.75rem);
+  /* A settings row (min-h-setting-row) */
+  --spacing-setting-row: var(--cp-setting-row-height);
+  /* Mail list: a two-line row (split view, h-row-stacked) and the list pane beside a thread */
+  --spacing-row-stacked: calc(var(--cp-row-height) * 1.75);
+  --spacing-list-pane: 24rem;
+  /* Room a row keeps for its hover actions (min-w-row-actions) */
+  --spacing-row-actions: 8rem;
+  /* A fixed-height picker list in a dialog (h-picker), so it fits any number of items */
+  --spacing-picker: 14rem;
+
+  /* Sizes: text-micro, text-2xs (key caps), text-ui (13px chrome and lists), max-w-toast */
+  --text-micro: 0.5625rem;
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-ui: 0.8125rem;
+  --text-ui--line-height: 1.25rem;
+  --container-toast: calc(100vw - 2rem);
+  /* The reading column of a thread: message text stays near 70 characters a line */
+  --container-reader: 42rem;
+  --aspect-wallpaper: 16 / 10;
+
+  /* Radius scale derived from one token, in Tailwind's proportions: at the default 0.5rem it is
+     exactly Tailwind's sm 4px, md 6px (controls), lg 8px (menus, cards), xl 12px (frame,
+     dialogs). Themes and the Corners setting scale it as a whole. */
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 3);
+  --radius-4xl: calc(var(--radius) * 4);
+
+  /* Motion */
+  --ease-standard: var(--cp-ease);
+  --default-transition-duration: var(--cp-duration-fast);
+  --default-transition-timing-function: var(--cp-ease);
+}
+
+/*
+ * Derived tokens for floating layers. They read the theme's variables, so every theme gets
+ * them without new theme fields. Tooltips stay dark in both modes; shadows are soft and small
+ * in light and deeper in dark, where a shadow has less to darken.
+ */
+:root,
+.light {
+  --cp-grid-line: color-mix(in oklch, var(--cp-border) 70%, transparent);
+  --cp-weekend: color-mix(in oklch, var(--cp-surface-hover) 45%, transparent);
+  /* Past and declined items (calendar rows, the Today panel). */
+  --cp-faded-opacity: 0.55;
+  /* The content frame's edge against the sidebar. */
+  --cp-frame-border: var(--cp-border);
+  /* Accent as text: a touch darker than the fill, so links keep AA on light surfaces. */
+  --cp-accent-text: color-mix(in oklab, var(--cp-accent), var(--cp-text-primary) 18%);
+  --cp-backdrop: oklch(0.2 0 0 / 0.18);
+  --cp-tooltip: var(--cp-text-primary);
+  --cp-tooltip-foreground: var(--cp-surface-panel);
+  --cp-shadow-popover:
+    0 0 0 0.5px oklch(0.2 0 0 / 0.04), 0 2px 4px -1px oklch(0.2 0 0 / 0.05),
+    0 8px 20px -4px oklch(0.2 0 0 / 0.09);
+  --cp-shadow-dialog:
+    0 0 0 0.5px oklch(0.2 0 0 / 0.05), 0 4px 10px -2px oklch(0.2 0 0 / 0.06),
+    0 24px 56px -12px oklch(0.2 0 0 / 0.18);
+}
+
+.dark {
+  --cp-grid-line: color-mix(in oklch, var(--cp-border) 80%, transparent);
+  --cp-weekend: color-mix(in oklch, var(--cp-surface-hover) 35%, transparent);
+  --cp-faded-opacity: 0.5;
+  --cp-frame-border: oklch(1 0 0 / 0.07);
+  --cp-accent-text: color-mix(in oklab, var(--cp-accent), var(--cp-text-primary) 40%);
+  --cp-backdrop: oklch(0 0 0 / 0.5);
+  --cp-tooltip: var(--cp-surface-overlay);
+  --cp-tooltip-foreground: var(--cp-text-primary);
+  --cp-shadow-popover: 0 2px 6px oklch(0 0 0 / 0.3), 0 12px 28px -6px oklch(0 0 0 / 0.5);
+  --cp-shadow-dialog: 0 4px 12px oklch(0 0 0 / 0.35), 0 28px 64px -12px oklch(0 0 0 / 0.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground;
+    /* rem stays at the browser default so Tailwind spacing is unchanged; body text uses the token. */
+    font-size: var(--cp-font-size, 14px);
+    line-height: 1.5;
+    font-feature-settings: var(--cp-font-features, normal);
+    letter-spacing: -0.003em;
+  }
+
+  ::selection {
+    background-color: var(--cp-accent-soft);
+  }
+
+  /* Visible, calm focus for anything keyboard-focusable that has no own focus style. */
+  :focus-visible {
+    outline: 2px solid var(--cp-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Home screen: keep text legible over any wallpaper (light text on a dark scrim, and the reverse). */
+@utility bg-scrim-for-light-text {
+  background-image: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 0.45) 0%,
+    rgb(0 0 0 / 0.15) 40%,
+    rgb(0 0 0 / 0.2) 65%,
+    rgb(0 0 0 / 0.55) 100%
+  );
+}
+
+@utility bg-scrim-for-dark-text {
+  background-image: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.35) 0%,
+    rgb(255 255 255 / 0.05) 45%,
+    rgb(255 255 255 / 0.3) 100%
+  );
+}
+
+@utility text-shadow-on-wallpaper {
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.35);
+}
+
+/*
+ * Home cards: a solid panel, frosted over the wallpaper when Appearance turns glass on
+ * (`html[data-glass]`), and solid again under reduced transparency. Text contrast over the
+ * frosted panel is checked against black and white backdrops (`GLASS_PANEL_ALPHA` in
+ * @cophrase/theme, 88%): change both together.
+ */
+@utility home-card {
+  background-color: var(--cp-surface-panel);
+  border: 1px solid var(--cp-border-strong);
+  box-shadow: var(--cp-shadow-popover);
+  color: var(--cp-text-primary);
+  /* Home's wallpaper text shadow stops at the card. */
+  text-shadow: none;
+
+  html[data-glass] & {
+    background-color: color-mix(in oklch, var(--cp-surface-panel) 88%, transparent);
+    border-color: color-mix(in oklch, var(--cp-text-primary) 14%, transparent);
+    backdrop-filter: blur(24px) saturate(1.5);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    html[data-glass] & {
+      background-color: var(--cp-surface-panel);
+      backdrop-filter: none;
+    }
+  }
+}
+
+/* Past or declined: the faded token (calendar rows, the Today panel). */
+@utility opacity-faded {
+  opacity: var(--cp-faded-opacity);
+}
+
+/* Event descriptions (sanitized server-side): links in the accent color, paragraphs spaced. */
+@utility calendar-description {
+  & a {
+    color: var(--cp-accent-text);
+    text-decoration: underline;
+  }
+  & p + p {
+    margin-top: 0.5rem;
+  }
+}
+
+/* Account form: server field beside a narrow port field. */
+@utility grid-cols-host-port {
+  grid-template-columns: 1fr 5rem;
+}
+
+/*
+ * Toasts (sonner): compact, on the overlay surface with a hairline and the popover shadow.
+ * Selectors are one step more specific than the library's own injected styles.
+ */
+[data-sonner-toaster] {
+  font-family: inherit;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem 0.5rem 0.75rem;
+  min-height: 2.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  box-shadow: var(--cp-shadow-popover);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-title] {
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-description] {
+  color: var(--cp-text-tertiary);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-icon] {
+  color: var(--cp-text-tertiary);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-type='error'] [data-icon] {
+  color: var(--cp-danger);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button] {
+  height: 1.5rem;
+  padding-inline: 0.5rem;
+  border-radius: calc(var(--radius) * 0.5);
+  background: var(--cp-surface-selected);
+  color: var(--cp-text-primary);
+  font-size: 0.75rem;
+  transition: background-color var(--cp-duration-fast) var(--cp-ease);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button]:hover {
+  background: var(--cp-surface-hover);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button]:focus-visible {
+  box-shadow: 0 0 0 2px var(--cp-focus);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-cancel] {
+  background: transparent;
+  color: var(--cp-text-secondary);
+}
+
+/*
+ * Desktop window chrome. The desktop app sets `data-desktop` (macos, windows, linux) on the
+ * root element, and `data-titlebar="integrated"` where the page draws the title bar (macOS:
+ * no native title bar, traffic lights over the top-left of the sidebar). In a browser neither is
+ * set, so everything below is inert there.
+ *
+ * - `desktop:` and `titlebar:` variants, e.g. `titlebar:pt-titlebar` to keep the band at the
+ *   top of the sidebar free for the traffic lights.
+ * - `h-titlebar` / `pt-titlebar`: the band's height (the desktop app puts the traffic lights
+ *   in it, on the frame header's centre line, see TITLEBAR_HEIGHT); `ps-traffic-lights`: room for them beside a header.
+ * - `data-app-region="drag"` on a band (sidebar header, frame headers) moves the window; the
+ *   controls inside it stay clickable. `app-region-drag` / `app-region-no-drag` set it by hand.
+ */
+@custom-variant desktop (&:where([data-desktop], [data-desktop] *));
+@custom-variant titlebar (&:where([data-titlebar='integrated'], [data-titlebar='integrated'] *));
+
+@theme {
+  --spacing-titlebar: 2.875rem;
+  --spacing-traffic-lights: 4.75rem;
+}
+
+@utility app-region-drag {
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+@utility app-region-no-drag {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+@layer base {
+  [data-titlebar='integrated'] [data-app-region='drag'] {
+    -webkit-app-region: drag;
+    app-region: drag;
+  }
+
+  [data-titlebar='integrated']
+    [data-app-region='drag']
+    :is(
+      a,
+      button,
+      input,
+      label,
+      select,
+      summary,
+      textarea,
+      [contenteditable],
+      [role='button'],
+      [role='combobox'],
+      [role='menuitem'],
+      [role='tab'],
+      [tabindex]:not([tabindex='-1']),
+      [data-app-region='no-drag']
+    ) {
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+  }
+}
+
+/*
+ * The window's navigation (`WindowNav` in the app shell): the sidebar toggle, plus back and
+ * forward in the desktop app, fixed at the window's top left on the frame header's centre line;
+ * after the traffic lights where the page draws the title bar.
+ * - `--window-nav-room`: where it ends, less the frame's inset; a frame header starts after it
+ *   while the sidebar is closed (or a sheet on narrow windows).
+ * - On the web (no title bar band) the sidebar's first header sits on the same line, after the
+ *   toggle, so the toggle doesn't move when the sidebar opens or closes.
+ * Unlayered, so these win over the headers' own padding utilities.
+ */
+[data-slot='sidebar-wrapper'][data-window-nav] {
+  --window-nav-start: 0.75rem;
+  --window-nav-width: 1.75rem;
+  --window-nav-room: calc(var(--window-nav-start) + var(--window-nav-width));
+}
+
+[data-slot='sidebar-wrapper'][data-window-nav='history'] {
+  --window-nav-width: 5.5rem;
+}
+
+[data-titlebar='integrated'] [data-slot='sidebar-wrapper'][data-window-nav] {
+  --window-nav-start: var(--spacing-traffic-lights);
+}
+
+[data-slot='sidebar-wrapper'][data-window-nav]:is(
+    :has(> [data-slot='sidebar'][data-state='collapsed']),
+    :not(:has(> [data-slot='sidebar']))
+  )
+  :is([data-slot='sidebar-inset'], [data-slot='app-frame'])
+  header[data-app-region='drag'] {
+  padding-inline-start: var(--window-nav-room);
+}
+
+[data-slot='sidebar-wrapper'][data-window-nav]:not([data-title-bar-inset])
+  [data-slot='sidebar-inner']
+  [data-slot='sidebar-header']:first-child {
+  padding-top: 1.0625rem;
+  padding-inline-start: calc(var(--window-nav-room) + 0.25rem);
+}

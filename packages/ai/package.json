@@ -1,0 +1,43 @@
+{
+  "name": "@cophrase/ai",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run --passWithNoTests",
+    "generate:migrations": "drizzle-kit generate --config drizzle.config.ts && prettier --write src/migrations"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "catalog:",
+    "@ai-sdk/openai": "catalog:",
+    "@ai-sdk/openai-compatible": "catalog:",
+    "@cophrase/contracts": "workspace:*",
+    "@cophrase/db": "workspace:*",
+    "@cophrase/ids": "workspace:*",
+    "@cophrase/mail": "workspace:*",
+    "@cophrase/server": "workspace:*",
+    "ai": "catalog:",
+    "croner": "catalog:",
+    "drizzle-orm": "catalog:",
+    "undici": "catalog:",
+    "yaml": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@cophrase/calendar": "workspace:*",
+    "@cophrase/config": "workspace:*",
+    "@cophrase/mail-providers": "workspace:*",
+    "@types/node": "catalog:",
+    "drizzle-kit": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

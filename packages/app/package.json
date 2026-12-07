@@ -1,0 +1,50 @@
+{
+  "name": "@cophrase/app",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    "./mount": "./src/mount.tsx",
+    "./extension": "./src/extension/index.ts",
+    "./testing": "./src/testing/index.ts",
+    "./styles.css": "./src/styles.css",
+    "./e2e": "./e2e/mock-api.ts"
+  },
+  "scripts": {
+    "dev": "vite dev/ --port 5174 --strictPort",
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "test:e2e": "playwright test -c e2e/playwright.config.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/react": "catalog:",
+    "@cophrase/client": "workspace:*",
+    "@cophrase/contracts": "workspace:*",
+    "@cophrase/ids": "workspace:*",
+    "@cophrase/mail-providers": "workspace:*",
+    "@cophrase/sanitize": "workspace:*",
+    "@cophrase/theme": "workspace:*",
+    "@cophrase/ui": "workspace:*",
+    "@tabler/icons-react": "catalog:",
+    "@tanstack/react-db": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/react-virtual": "catalog:",
+    "ai": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@playwright/test": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "jsdom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

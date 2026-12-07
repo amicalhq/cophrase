@@ -1,0 +1,27 @@
+{
+  "name": "@cophrase/mcp-server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "description": "CoPhrase's MCP server: one tool set over the command API, served over Streamable HTTP and stdio.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./stdio": "./src/stdio.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@cophrase/contracts": "workspace:*",
+    "@modelcontextprotocol/server": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

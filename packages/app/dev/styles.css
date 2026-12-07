@@ -1,0 +1,6 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+
+@import '@cophrase/app/styles.css';
+
+/* The page's own sources */
+@source "./";

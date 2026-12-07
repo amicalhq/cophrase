@@ -1,0 +1,100 @@
+{
+  "id": "c6c44d72-f4c2-4cee-9662-c9ece7d60bf4",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "tags_demo.tags": {
+      "name": "tags",
+      "schema": "tags_demo",
+      "columns": {
+        "note_id": {
+          "name": "note_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tag": {
+          "name": "tag",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "tags_note_id_notes_id_fk": {
+          "name": "tags_note_id_notes_id_fk",
+          "tableFrom": "tags",
+          "tableTo": "notes",
+          "schemaTo": "notes_demo",
+          "columnsFrom": ["note_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "tags_note_id_tag_pk": {
+          "name": "tags_note_id_tag_pk",
+          "columns": ["note_id", "tag"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "tags_organization_id_typeid_check": {
+          "name": "tags_organization_id_typeid_check",
+          "value": "\"tags_demo\".\"tags\".\"organization_id\" ~ '^org_[0-9a-z]{26}$'"
+        },
+        "tags_tag_check": {
+          "name": "tags_tag_check",
+          "value": "char_length(\"tags_demo\".\"tags\".\"tag\") between 1 and 64"
+        },
+        "tags_revision_check": {
+          "name": "tags_revision_check",
+          "value": "\"tags_demo\".\"tags\".\"revision\" >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {
+    "tags_demo": "tags_demo"
+  },
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

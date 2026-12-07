@@ -1,0 +1,4 @@
+.vite/
+out/
+test-results/
+playwright-report/

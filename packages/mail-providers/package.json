@@ -1,0 +1,47 @@
+{
+  "name": "@cophrase/mail-providers",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts",
+    "./calendar": "./src/calendar/adapter.ts",
+    "./calendar/conformance": "./src/calendar/conformance.ts",
+    "./conformance": "./src/conformance.ts",
+    "./gmail": "./src/gmail/index.ts",
+    "./gmail/fake": "./src/gmail/fake.ts",
+    "./google-calendar": "./src/google-calendar/index.ts",
+    "./google-calendar/driver": "./src/google-calendar/driver.ts",
+    "./google-calendar/fake": "./src/google-calendar/fake.ts",
+    "./graph": "./src/graph/index.ts",
+    "./graph/fake": "./src/graph/fake.ts",
+    "./graph-calendar": "./src/graph-calendar/index.ts",
+    "./graph-calendar/driver": "./src/graph-calendar/driver.ts",
+    "./graph-calendar/fake": "./src/graph-calendar/fake.ts",
+    "./imap": "./src/imap/adapter.ts",
+    "./imap/testing": "./src/imap/testing/greenmail.ts",
+    "./imap/testing/smtp-server": "./src/imap/testing/smtp-server.ts",
+    "./oauth-fake": "./src/oauth-fake.ts",
+    "./photo-fixtures": "./src/photo-fixtures.ts",
+    "./push": "./src/push/index.ts",
+    "./push/fakes": "./src/push/fakes.ts",
+    "./scopes": "./src/scopes.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@cophrase/contracts": "workspace:*",
+    "zod": "catalog:",
+    "imapflow": "catalog:",
+    "nodemailer": "catalog:",
+    "postal-mime": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

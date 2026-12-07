@@ -1,0 +1,29 @@
+{
+  "name": "cophrase",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "packageManager": "pnpm@10.32.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:quick": "TEST_QUICK=1 TEST_WORKERS=3 GREENMAIL=0 turbo run test --only --continue --concurrency=2",
+    "lint": "node --max-old-space-size=12288 node_modules/eslint/bin/eslint.js .",
+    "lint:fix": "node --max-old-space-size=12288 node_modules/eslint/bin/eslint.js . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "dev:desktop": "pnpm --filter @cophrase/desktop dev"
+  },
+  "devDependencies": {
+    "@eslint/js": "catalog:",
+    "eslint": "catalog:",
+    "globals": "catalog:",
+    "prettier": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:"
+  }
+}

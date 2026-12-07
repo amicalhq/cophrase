@@ -1,0 +1,40 @@
+{
+  "name": "@cophrase/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts",
+    "./modules/notes-demo": "./src/modules/notes-demo/index.ts",
+    "./modules/tags-demo": "./src/modules/tags-demo/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "generate:migrations": "drizzle-kit generate --config src/modules/notes-demo/drizzle.config.ts && drizzle-kit generate --config src/modules/tags-demo/drizzle.config.ts && prettier --write src/modules/*/migrations"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "catalog:",
+    "@aws-sdk/lib-storage": "catalog:",
+    "@cophrase/config": "workspace:*",
+    "@cophrase/contracts": "workspace:*",
+    "@cophrase/db": "workspace:*",
+    "@cophrase/ids": "workspace:*",
+    "@fastify/cors": "catalog:",
+    "@scalar/fastify-api-reference": "catalog:",
+    "drizzle-orm": "catalog:",
+    "fastify": "catalog:",
+    "pg": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "catalog:",
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "drizzle-kit": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,0 +1,1905 @@
+{
+  "id": "cda782fd-799d-4344-aa09-d899811a7314",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "calendar.account_states": {
+      "name": "account_states",
+      "schema": "calendar",
+      "columns": {
+        "mailbox_id": {
+          "name": "mailbox_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'idle'"
+        },
+        "error_code": {
+          "name": "error_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "list_synced_at": {
+          "name": "list_synced_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "list_requested_at": {
+          "name": "list_requested_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "writeback_paused": {
+          "name": "writeback_paused",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_op_seq": {
+          "name": "last_op_seq",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "purge_requested_at": {
+          "name": "purge_requested_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "account_states_mailbox_id_mailboxes_id_fk": {
+          "name": "account_states_mailbox_id_mailboxes_id_fk",
+          "tableFrom": "account_states",
+          "tableTo": "mailboxes",
+          "schemaTo": "mail",
+          "columnsFrom": ["mailbox_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "account_states_status_check": {
+          "name": "account_states_status_check",
+          "value": "\"calendar\".\"account_states\".\"status\" in ('idle', 'syncing', 'error')"
+        },
+        "account_states_writeback_paused_check": {
+          "name": "account_states_writeback_paused_check",
+          "value": "\"calendar\".\"account_states\".\"writeback_paused\" in ('auth_revoked')"
+        },
+        "account_states_last_op_seq_check": {
+          "name": "account_states_last_op_seq_check",
+          "value": "\"calendar\".\"account_states\".\"last_op_seq\" >= 0"
+        },
+        "account_states_revision_check": {
+          "name": "account_states_revision_check",
+          "value": "\"calendar\".\"account_states\".\"revision\" >= 0"
+        },
+        "account_states_mailbox_id_typeid_check": {
+          "name": "account_states_mailbox_id_typeid_check",
+          "value": "\"calendar\".\"account_states\".\"mailbox_id\" ~ '^mbx_[0-9a-z]{26}$'"
+        },
+        "account_states_organization_id_typeid_check": {
+          "name": "account_states_organization_id_typeid_check",
+          "value": "\"calendar\".\"account_states\".\"organization_id\" ~ '^org_[0-9a-z]{26}$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "calendar.calendar_preferences": {
+      "name": "calendar_preferences",
+      "schema": "calendar",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "calendar_id": {
+          "name": "calendar_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "visible": {
+          "name": "visible",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "color": {
+          "name": "color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notifications": {
+          "name": "notifications",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'provider'"
+        },
+        "include_in_today": {
+          "name": "include_in_today",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "use_for_availability": {
+          "name": "use_for_availability",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "calendar_preferences_calendar_idx": {
+          "name": "calendar_preferences_calendar_idx",
+          "columns": [
+            {
+              "expression": "calendar_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "calendar_preferences_calendar_id_calendars_id_fk": {
+          "name": "calendar_preferences_calendar_id_calendars_id_fk",
+          "tableFrom": "calendar_preferences",
+          "tableTo": "calendars",
+          "schemaTo": "calendar",
+          "columnsFrom": ["calendar_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "calendar_preferences_user_id_calendar_id_pk": {
+          "name": "calendar_preferences_user_id_calendar_id_pk",
+          "columns": ["user_id", "calendar_id"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "calendar_preferences_color_check": {
+          "name": "calendar_preferences_color_check",
+          "value": "\"calendar\".\"calendar_preferences\".\"color\" in ('red', 'orange', 'amber', 'yellow', 'lime', 'green', 'teal', 'cyan', 'blue', 'indigo', 'violet', 'pink', 'gray')"
+        },
+        "calendar_preferences_notifications_check": {
+          "name": "calendar_preferences_notifications_check",
+          "value": "\"calendar\".\"calendar_preferences\".\"notifications\" in ('provider', 'off')"
+        },
+        "calendar_preferences_revision_check": {
+          "name": "calendar_preferences_revision_check",
+          "value": "\"calendar\".\"calendar_preferences\".\"revision\" >= 0"
+        },
+        "calendar_preferences_user_id_typeid_check": {
+          "name": "calendar_preferences_user_id_typeid_check",
+          "value": "\"calendar\".\"calendar_preferences\".\"user_id\" ~ '^usr_[0-9a-z]{26}$'"
+        },
+        "calendar_preferences_calendar_id_typeid_check": {
+          "name": "calendar_preferences_calendar_id_typeid_check",
+          "value": "\"calendar\".\"calendar_preferences\".\"calendar_id\" ~ '^cal_[0-9a-z]{26}$'"
+        },
+        "calendar_preferences_organization_id_typeid_check": {
+          "name": "calendar_preferences_organization_id_typeid_check",
+          "value": "\"calendar\".\"calendar_preferences\".\"organization_id\" ~ '^org_[0-9a-z]{26}$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "calendar.calendars": {
+      "name": "calendars",
+      "schema": "calendar",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mailbox_id": {
+          "name": "mailbox_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "provider_calendar_id": {
+          "name": "provider_calendar_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "provider_color": {
+          "name": "provider_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "time_zone": {
+          "name": "time_zone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "access_role": {
+          "name": "access_role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_primary": {
+          "name": "is_primary",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "conference_types": {
+          "name": "conference_types",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "default_reminders": {
+          "name": "default_reminders",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'syncing'"
+        },
+        "error_code": {
+          "name": "error_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sync_cursor": {
+          "name": "sync_cursor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "page_cursor": {
+          "name": "page_cursor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sync_round": {
+          "name": "sync_round",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "round_started_at": {
+          "name": "round_started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "window_start": {
+          "name": "window_start",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "window_end": {
+          "name": "window_end",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_synced_at": {
+          "name": "last_synced_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "removed_at": {
+          "name": "removed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "calendars_organization_idx": {
+          "name": "calendars_organization_idx",
+          "columns": [
+            {
+              "expression": "organization_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "calendars_mailbox_id_mailboxes_id_fk": {
+          "name": "calendars_mailbox_id_mailboxes_id_fk",
+          "tableFrom": "calendars",
+          "tableTo": "mailboxes",
+          "schemaTo": "mail",
+          "columnsFrom": ["mailbox_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "calendars_mailbox_provider_key": {
+          "name": "calendars_mailbox_provider_key",
+          "nullsNotDistinct": false,
+          "columns": ["mailbox_id", "provider_calendar_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "calendars_access_role_check": {
+          "name": "calendars_access_role_check",
+          "value": "\"calendar\".\"calendars\".\"access_role\" in ('owner', 'writer', 'reader', 'freeBusyReader')"
+        },
+        "calendars_status_check": {
+          "name": "calendars_status_check",
+          "value": "\"calendar\".\"calendars\".\"status\" in ('syncing', 'ready', 'unavailable', 'error')"
+        },
+        "calendars_conference_types_check": {
+          "name": "calendars_conference_types_check",
+          "value": "\"calendar\".\"calendars\".\"conference_types\" <@ array['meet', 'teams']::text[]"
+        },
+        "calendars_window_check": {
+          "name": "calendars_window_check",
+          "value": "(\"calendar\".\"calendars\".\"window_start\" is null) = (\"calendar\".\"calendars\".\"window_end\" is null) and (\"calendar\".\"calendars\".\"window_start\" is null or \"calendar\".\"calendars\".\"window_start\" < \"calendar\".\"calendars\".\"window_end\")"
+        },
+        "calendars_sync_round_check": {
+          "name": "calendars_sync_round_check",
+          "value": "\"calendar\".\"calendars\".\"sync_round\" >= 0"
+        },
+        "calendars_revision_check": {
+          "name": "calendars_revision_check",
+          "value": "\"calendar\".\"calendars\".\"revision\" >= 0"
+        },
+        "calendars_id_typeid_check": {
+          "name": "calendars_id_typeid_check",
+          "value": "\"calendar\".\"calendars\".\"id\" ~ '^cal_[0-9a-z]{26}$'"
+        },
+        "calendars_organization_id_typeid_check": {
+          "name": "calendars_organization_id_typeid_check",
+          "value": "\"calendar\".\"calendars\".\"organization_id\" ~ '^org_[0-9a-z]{26}$'"
+        },
+        "calendars_mailbox_id_typeid_check": {
+          "name": "calendars_mailbox_id_typeid_check",
+          "value": "\"calendar\".\"calendars\".\"mailbox_id\" ~ '^mbx_[0-9a-z]{26}$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "calendar.event_ops": {
+      "name": "event_ops",
+      "schema": "calendar",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mailbox_id": {
+          "name": "mailbox_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "calendar_id": {
+          "name": "calendar_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_id": {
+          "name": "event_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "provider_event_id": {
+          "name": "provider_event_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "seq": {
+          "name": "seq",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "command_id": {
+          "name": "command_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "command_at": {
+          "name": "command_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "instance_key": {
+          "name": "instance_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fields": {
+          "name": "fields",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "base": {
+          "name": "base",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "send_updates": {
+          "name": "send_updates",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "step": {
+          "name": "step",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'queued'"
+        },
+        "lease_token": {
+          "name": "lease_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "attempts": {
+          "name": "attempts",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "due_at": {
+          "name": "due_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "last_error_code": {
+          "name": "last_error_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "event_ops_due_idx": {
+          "name": "event_ops_due_idx",
+          "columns": [
+            {
+              "expression": "mailbox_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "due_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "seq",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"calendar\".\"event_ops\".\"state\" = 'queued'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "event_ops_event_idx": {
+          "name": "event_ops_event_idx",
+          "columns": [
+            {
+              "expression": "event_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "event_ops_calendar_idx": {
+          "name": "event_ops_calendar_idx",
+          "columns": [
+            {
+              "expression": "calendar_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "event_ops_command_idx": {
+          "name": "event_ops_command_idx",
+          "columns": [
+            {
+              "expression": "command_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "event_ops_mailbox_id_mailboxes_id_fk": {
+          "name": "event_ops_mailbox_id_mailboxes_id_fk",
+          "tableFrom": "event_ops",
+          "tableTo": "mailboxes",
+          "schemaTo": "mail",
+          "columnsFrom": ["mailbox_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "event_ops_calendar_id_calendars_id_fk": {
+          "name": "event_ops_calendar_id_calendars_id_fk",
+          "tableFrom": "event_ops",
+          "tableTo": "calendars",
+          "schemaTo": "calendar",
+          "columnsFrom": ["calendar_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "event_ops_command_id_commands_id_fk": {
+          "name": "event_ops_command_id_commands_id_fk",
+          "tableFrom": "event_ops",
+          "tableTo": "commands",
+          "columnsFrom": ["command_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "event_ops_mailbox_seq_key": {
+          "name": "event_ops_mailbox_seq_key",
+          "nullsNotDistinct": false,
+          "columns": ["mailbox_id", "seq"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "event_ops_kind_check": {
+          "name": "event_ops_kind_check",
+          "value": "\"calendar\".\"event_ops\".\"kind\" in ('create', 'update', 'delete', 'cancel', 'respond', 'remove', 'split')"
+        },
+        "event_ops_scope_check": {
+          "name": "event_ops_scope_check",
+          "value": "\"calendar\".\"event_ops\".\"scope\" in ('this', 'following', 'all')"
+        },
+        "event_ops_state_check": {
+          "name": "event_ops_state_check",
+          "value": "\"calendar\".\"event_ops\".\"state\" in ('queued', 'in_flight')"
+        },
+        "event_ops_send_updates_check": {
+          "name": "event_ops_send_updates_check",
+          "value": "\"calendar\".\"event_ops\".\"send_updates\" in ('all', 'none')"
+        },
+        "event_ops_fields_check": {
+          "name": "event_ops_fields_check",
+          "value": "\"calendar\".\"event_ops\".\"fields\" <@ array['summary', 'location', 'description', 'start', 'end', 'recurrence', 'attendees', 'reminders', 'visibility', 'transparency', 'conference', 'response']::text[]"
+        },
+        "event_ops_step_check": {
+          "name": "event_ops_step_check",
+          "value": "\"calendar\".\"event_ops\".\"step\" between 0 and 2"
+        },
+        "event_ops_attempts_check": {
+          "name": "event_ops_attempts_check",
+          "value": "\"calendar\".\"event_ops\".\"attempts\" >= 0"
+        },
+        "event_ops_id_typeid_check": {
+          "name": "event_ops_id_typeid_check",
+          "value": "\"calendar\".\"event_ops\".\"id\" ~ '^ceo_[0-9a-z]{26}$'"
+        },
+        "event_ops_organization_id_typeid_check": {
+          "name": "event_ops_organization_id_typeid_check",
+          "value": "\"calendar\".\"event_ops\".\"organization_id\" ~ '^org_[0-9a-z]{26}$'"
+        },
+        "event_ops_mailbox_id_typeid_check": {
+          "name": "event_ops_mailbox_id_typeid_check",
+          "value": "\"calendar\".\"event_ops\".\"mailbox_id\" ~ '^mbx_[0-9a-z]{26}$'"
+        },
+        "event_ops_calendar_id_typeid_check": {
+          "name": "event_ops_calendar_id_typeid_check",
+          "value": "\"calendar\".\"event_ops\".\"calendar_id\" ~ '^cal_[0-9a-z]{26}$'"
+        },
+        "event_ops_event_id_typeid_check": {
+          "name": "event_ops_event_id_typeid_check",
+          "value": "\"calendar\".\"event_ops\".\"event_id\" ~ '^cev_[0-9a-z]{26}$'"
+        },
+        "event_ops_command_id_typeid_check": {
+          "name": "event_ops_command_id_typeid_check",
+          "value": "\"calendar\".\"event_ops\".\"command_id\" ~ '^cmd_[0-9a-z]{26}$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "calendar.events": {
+      "name": "events",
+      "schema": "calendar",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mailbox_id": {
+          "name": "mailbox_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "calendar_id": {
+          "name": "calendar_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_type": {
+          "name": "event_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'default'"
+        },
+        "provider_event_id": {
+          "name": "provider_event_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ical_uid": {
+          "name": "ical_uid",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'confirmed'"
+        },
+        "summary": {
+          "name": "summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "location": {
+          "name": "location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "description_type": {
+          "name": "description_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "start_at": {
+          "name": "start_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "end_at": {
+          "name": "end_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "start_date": {
+          "name": "start_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "end_date": {
+          "name": "end_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "time_zone": {
+          "name": "time_zone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "provider_time_zone": {
+          "name": "provider_time_zone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "recurrence": {
+          "name": "recurrence",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "provider_series_id": {
+          "name": "provider_series_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "recurring_event_id": {
+          "name": "recurring_event_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "original_start_at": {
+          "name": "original_start_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "original_start_date": {
+          "name": "original_start_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "series_end_at": {
+          "name": "series_end_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "organizer": {
+          "name": "organizer",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "attendees": {
+          "name": "attendees",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "self_response": {
+          "name": "self_response",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "conference": {
+          "name": "conference",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reminders": {
+          "name": "reminders",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{\"useDefault\":true,\"overrides\":[]}'::jsonb"
+        },
+        "visibility": {
+          "name": "visibility",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'default'"
+        },
+        "transparency": {
+          "name": "transparency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'opaque'"
+        },
+        "guests_can_modify": {
+          "name": "guests_can_modify",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "provider_draft": {
+          "name": "provider_draft",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "etag": {
+          "name": "etag",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "provider_updated_at": {
+          "name": "provider_updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "client_id": {
+          "name": "client_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "transaction_id": {
+          "name": "transaction_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pending_fields": {
+          "name": "pending_fields",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "provider_state": {
+          "name": "provider_state",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "sync_round": {
+          "name": "sync_round",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "events_calendar_provider_key": {
+          "name": "events_calendar_provider_key",
+          "columns": [
+            {
+              "expression": "calendar_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "provider_event_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"calendar\".\"events\".\"provider_event_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "events_timed_window_idx": {
+          "name": "events_timed_window_idx",
+          "columns": [
+            {
+              "expression": "calendar_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "start_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "end_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"calendar\".\"events\".\"kind\" <> 'master' and \"calendar\".\"events\".\"start_at\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "events_date_window_idx": {
+          "name": "events_date_window_idx",
+          "columns": [
+            {
+              "expression": "calendar_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "start_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "end_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"calendar\".\"events\".\"kind\" <> 'master' and \"calendar\".\"events\".\"start_date\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "events_series_window_idx": {
+          "name": "events_series_window_idx",
+          "columns": [
+            {
+              "expression": "calendar_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "series_end_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"calendar\".\"events\".\"kind\" = 'master'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "events_series_members_idx": {
+          "name": "events_series_members_idx",
+          "columns": [
+            {
+              "expression": "calendar_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "provider_series_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "original_start_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "events_original_window_idx": {
+          "name": "events_original_window_idx",
+          "columns": [
+            {
+              "expression": "calendar_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "original_start_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"calendar\".\"events\".\"kind\" in ('exception', 'cancelled') and \"calendar\".\"events\".\"original_start_at\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "events_original_date_window_idx": {
+          "name": "events_original_date_window_idx",
+          "columns": [
+            {
+              "expression": "calendar_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "original_start_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"calendar\".\"events\".\"kind\" in ('exception', 'cancelled') and \"calendar\".\"events\".\"original_start_date\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "events_recurring_idx": {
+          "name": "events_recurring_idx",
+          "columns": [
+            {
+              "expression": "recurring_event_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "events_ical_uid_idx": {
+          "name": "events_ical_uid_idx",
+          "columns": [
+            {
+              "expression": "mailbox_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "ical_uid",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "events_client_id_idx": {
+          "name": "events_client_id_idx",
+          "columns": [
+            {
+              "expression": "calendar_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "client_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"calendar\".\"events\".\"client_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "events_pending_idx": {
+          "name": "events_pending_idx",
+          "columns": [
+            {
+              "expression": "mailbox_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "cardinality(\"calendar\".\"events\".\"pending_fields\") > 0",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "events_sync_round_idx": {
+          "name": "events_sync_round_idx",
+          "columns": [
+            {
+              "expression": "calendar_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "sync_round",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "events_mailbox_id_mailboxes_id_fk": {
+          "name": "events_mailbox_id_mailboxes_id_fk",
+          "tableFrom": "events",
+          "tableTo": "mailboxes",
+          "schemaTo": "mail",
+          "columnsFrom": ["mailbox_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "events_calendar_id_calendars_id_fk": {
+          "name": "events_calendar_id_calendars_id_fk",
+          "tableFrom": "events",
+          "tableTo": "calendars",
+          "schemaTo": "calendar",
+          "columnsFrom": ["calendar_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "events_kind_check": {
+          "name": "events_kind_check",
+          "value": "\"calendar\".\"events\".\"kind\" in ('single', 'master', 'exception', 'occurrence', 'cancelled')"
+        },
+        "events_event_type_check": {
+          "name": "events_event_type_check",
+          "value": "\"calendar\".\"events\".\"event_type\" in ('default', 'focusTime', 'outOfOffice', 'workingLocation', 'birthday', 'fromGmail')"
+        },
+        "events_status_check": {
+          "name": "events_status_check",
+          "value": "\"calendar\".\"events\".\"status\" in ('confirmed', 'tentative', 'cancelled')"
+        },
+        "events_description_type_check": {
+          "name": "events_description_type_check",
+          "value": "\"calendar\".\"events\".\"description_type\" in ('html', 'text')"
+        },
+        "events_self_response_check": {
+          "name": "events_self_response_check",
+          "value": "\"calendar\".\"events\".\"self_response\" in ('needsAction', 'accepted', 'tentative', 'declined')"
+        },
+        "events_visibility_check": {
+          "name": "events_visibility_check",
+          "value": "\"calendar\".\"events\".\"visibility\" in ('default', 'public', 'private', 'confidential')"
+        },
+        "events_transparency_check": {
+          "name": "events_transparency_check",
+          "value": "\"calendar\".\"events\".\"transparency\" in ('opaque', 'transparent')"
+        },
+        "events_time_check": {
+          "name": "events_time_check",
+          "value": "(\"calendar\".\"events\".\"start_at\" is not null and \"calendar\".\"events\".\"end_at\" is not null and \"calendar\".\"events\".\"start_date\" is null and \"calendar\".\"events\".\"end_date\" is null) or (\"calendar\".\"events\".\"start_at\" is null and \"calendar\".\"events\".\"end_at\" is null and \"calendar\".\"events\".\"start_date\" is not null and \"calendar\".\"events\".\"end_date\" is not null)"
+        },
+        "events_original_start_check": {
+          "name": "events_original_start_check",
+          "value": "\"calendar\".\"events\".\"original_start_at\" is null or \"calendar\".\"events\".\"original_start_date\" is null"
+        },
+        "events_pending_fields_check": {
+          "name": "events_pending_fields_check",
+          "value": "\"calendar\".\"events\".\"pending_fields\" <@ array['summary', 'location', 'description', 'start', 'end', 'recurrence', 'attendees', 'reminders', 'visibility', 'transparency', 'conference', 'response']::text[]"
+        },
+        "events_sync_round_check": {
+          "name": "events_sync_round_check",
+          "value": "\"calendar\".\"events\".\"sync_round\" >= 0"
+        },
+        "events_revision_check": {
+          "name": "events_revision_check",
+          "value": "\"calendar\".\"events\".\"revision\" >= 0"
+        },
+        "events_id_typeid_check": {
+          "name": "events_id_typeid_check",
+          "value": "\"calendar\".\"events\".\"id\" ~ '^cev_[0-9a-z]{26}$'"
+        },
+        "events_organization_id_typeid_check": {
+          "name": "events_organization_id_typeid_check",
+          "value": "\"calendar\".\"events\".\"organization_id\" ~ '^org_[0-9a-z]{26}$'"
+        },
+        "events_mailbox_id_typeid_check": {
+          "name": "events_mailbox_id_typeid_check",
+          "value": "\"calendar\".\"events\".\"mailbox_id\" ~ '^mbx_[0-9a-z]{26}$'"
+        },
+        "events_calendar_id_typeid_check": {
+          "name": "events_calendar_id_typeid_check",
+          "value": "\"calendar\".\"events\".\"calendar_id\" ~ '^cal_[0-9a-z]{26}$'"
+        },
+        "events_recurring_event_id_typeid_check": {
+          "name": "events_recurring_event_id_typeid_check",
+          "value": "\"calendar\".\"events\".\"recurring_event_id\" ~ '^cev_[0-9a-z]{26}$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "calendar.invites": {
+      "name": "invites",
+      "schema": "calendar",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mailbox_id": {
+          "name": "mailbox_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "message_id": {
+          "name": "message_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "method": {
+          "name": "method",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "uid": {
+          "name": "uid",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "recurrence_id": {
+          "name": "recurrence_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sequence": {
+          "name": "sequence",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "dtstamp": {
+          "name": "dtstamp",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "organizer": {
+          "name": "organizer",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "summary": {
+          "name": "summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "location": {
+          "name": "location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "start_at": {
+          "name": "start_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "end_at": {
+          "name": "end_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "start_date": {
+          "name": "start_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "end_date": {
+          "name": "end_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "time_zone": {
+          "name": "time_zone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "attendees": {
+          "name": "attendees",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "self_response": {
+          "name": "self_response",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "replied_response": {
+          "name": "replied_response",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "verified": {
+          "name": "verified",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "unverified_reasons": {
+          "name": "unverified_reasons",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "event_id": {
+          "name": "event_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "invites_mailbox_uid_idx": {
+          "name": "invites_mailbox_uid_idx",
+          "columns": [
+            {
+              "expression": "mailbox_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "uid",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "invites_event_idx": {
+          "name": "invites_event_idx",
+          "columns": [
+            {
+              "expression": "event_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "invites_mailbox_id_mailboxes_id_fk": {
+          "name": "invites_mailbox_id_mailboxes_id_fk",
+          "tableFrom": "invites",
+          "tableTo": "mailboxes",
+          "schemaTo": "mail",
+          "columnsFrom": ["mailbox_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "invites_message_id_messages_id_fk": {
+          "name": "invites_message_id_messages_id_fk",
+          "tableFrom": "invites",
+          "tableTo": "messages",
+          "schemaTo": "mail",
+          "columnsFrom": ["message_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "invites_event_id_events_id_fk": {
+          "name": "invites_event_id_events_id_fk",
+          "tableFrom": "invites",
+          "tableTo": "events",
+          "schemaTo": "calendar",
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "invites_message_key": {
+          "name": "invites_message_key",
+          "nullsNotDistinct": false,
+          "columns": ["message_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "invites_state_check": {
+          "name": "invites_state_check",
+          "value": "\"calendar\".\"invites\".\"state\" in ('parsed', 'unreadable')"
+        },
+        "invites_method_check": {
+          "name": "invites_method_check",
+          "value": "\"calendar\".\"invites\".\"method\" in ('REQUEST', 'CANCEL', 'REPLY', 'COUNTER', 'PUBLISH')"
+        },
+        "invites_self_response_check": {
+          "name": "invites_self_response_check",
+          "value": "\"calendar\".\"invites\".\"self_response\" in ('needsAction', 'accepted', 'tentative', 'declined')"
+        },
+        "invites_replied_response_check": {
+          "name": "invites_replied_response_check",
+          "value": "\"calendar\".\"invites\".\"replied_response\" in ('accepted', 'tentative', 'declined')"
+        },
+        "invites_sequence_check": {
+          "name": "invites_sequence_check",
+          "value": "\"calendar\".\"invites\".\"sequence\" >= 0"
+        },
+        "invites_unverified_reasons_check": {
+          "name": "invites_unverified_reasons_check",
+          "value": "\"calendar\".\"invites\".\"unverified_reasons\" <@ array['unauthenticated_from', 'organizer_not_sender', 'organizer_mismatch']::text[]"
+        },
+        "invites_revision_check": {
+          "name": "invites_revision_check",
+          "value": "\"calendar\".\"invites\".\"revision\" >= 0"
+        },
+        "invites_id_typeid_check": {
+          "name": "invites_id_typeid_check",
+          "value": "\"calendar\".\"invites\".\"id\" ~ '^civ_[0-9a-z]{26}$'"
+        },
+        "invites_organization_id_typeid_check": {
+          "name": "invites_organization_id_typeid_check",
+          "value": "\"calendar\".\"invites\".\"organization_id\" ~ '^org_[0-9a-z]{26}$'"
+        },
+        "invites_mailbox_id_typeid_check": {
+          "name": "invites_mailbox_id_typeid_check",
+          "value": "\"calendar\".\"invites\".\"mailbox_id\" ~ '^mbx_[0-9a-z]{26}$'"
+        },
+        "invites_message_id_typeid_check": {
+          "name": "invites_message_id_typeid_check",
+          "value": "\"calendar\".\"invites\".\"message_id\" ~ '^msg_[0-9a-z]{26}$'"
+        },
+        "invites_event_id_typeid_check": {
+          "name": "invites_event_id_typeid_check",
+          "value": "\"calendar\".\"invites\".\"event_id\" ~ '^cev_[0-9a-z]{26}$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "calendar.reminder_log": {
+      "name": "reminder_log",
+      "schema": "calendar",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_id": {
+          "name": "event_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "instance_start": {
+          "name": "instance_start",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "offset_minutes": {
+          "name": "offset_minutes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "text COLLATE \"C\"",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "notified_at": {
+          "name": "notified_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "reminder_log_notified_idx": {
+          "name": "reminder_log_notified_idx",
+          "columns": [
+            {
+              "expression": "notified_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "reminder_log_event_id_events_id_fk": {
+          "name": "reminder_log_event_id_events_id_fk",
+          "tableFrom": "reminder_log",
+          "tableTo": "events",
+          "schemaTo": "calendar",
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "reminder_log_user_id_event_id_instance_start_offset_minutes_pk": {
+          "name": "reminder_log_user_id_event_id_instance_start_offset_minutes_pk",
+          "columns": ["user_id", "event_id", "instance_start", "offset_minutes"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "reminder_log_offset_check": {
+          "name": "reminder_log_offset_check",
+          "value": "\"calendar\".\"reminder_log\".\"offset_minutes\" >= 0"
+        },
+        "reminder_log_user_id_typeid_check": {
+          "name": "reminder_log_user_id_typeid_check",
+          "value": "\"calendar\".\"reminder_log\".\"user_id\" ~ '^usr_[0-9a-z]{26}$'"
+        },
+        "reminder_log_event_id_typeid_check": {
+          "name": "reminder_log_event_id_typeid_check",
+          "value": "\"calendar\".\"reminder_log\".\"event_id\" ~ '^cev_[0-9a-z]{26}$'"
+        },
+        "reminder_log_organization_id_typeid_check": {
+          "name": "reminder_log_organization_id_typeid_check",
+          "value": "\"calendar\".\"reminder_log\".\"organization_id\" ~ '^org_[0-9a-z]{26}$'"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {
+    "calendar": "calendar"
+  },
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
