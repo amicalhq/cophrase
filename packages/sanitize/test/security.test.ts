@@ -5,6 +5,9 @@ import { blockOptions, sanitizer } from './fixtures.ts';
 import { audit } from './oracle.ts';
 import { MAX_DEPTH, MAX_INPUT_CHARS, createSanitizer } from '../src/index.ts';
 
+/** CI sets TIMING_SCALE: a shared CI runner is several times slower than a developer machine. */
+const TIMING_SCALE = Number(process.env['TIMING_SCALE']) || 1;
+
 function run(html: string) {
   const r = sanitizer.sanitize(html, blockOptions);
   expect(r.unrenderable).toBe(false);
@@ -60,7 +63,7 @@ describe('CSS tokenizer: escapes and unterminated urls', () => {
     const hostile = `<div style="${'url('.repeat(20_000)}">x</div>`;
     const t = performance.now();
     run(hostile);
-    expect(performance.now() - t).toBeLessThan(2000);
+    expect(performance.now() - t).toBeLessThan(2000 * TIMING_SCALE);
   });
 });
 

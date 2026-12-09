@@ -42,6 +42,8 @@ import { threads } from '../src/schema.ts';
 import { createMailSync, type MailSync, type MailSyncOptions } from '../src/sync/index.ts';
 import { allChanges } from './helpers.ts';
 
+/** CI sets TIMING_SCALE: a shared CI runner is several times slower than a developer machine. */
+const TIMING_SCALE = Number(process.env.TIMING_SCALE) || 1;
 const DESKTOP_CLIENT = { clientId: 'desktop-client.apps.test', clientSecret: 'desktop-not-secret' };
 const REDIRECT = 'http://127.0.0.1:53111/callback';
 const FIRST_PAINT_THREADS = 50;
@@ -404,13 +406,13 @@ describe('incremental sync after linking (PGlite)', () => {
       );
       await expect
         .poll(async () => (await h.inbox(5)).threads.map((thread) => thread.subject), {
-          timeout: POLL_MS * 3,
+          timeout: POLL_MS * 3 * TIMING_SCALE,
           interval: 20,
         })
         .toContain('Arrives while polling');
       const elapsed = performance.now() - inserted;
       // One poll interval, plus the runner's pickup and the run itself.
-      expect(elapsed).toBeLessThan(POLL_MS + 500);
+      expect(elapsed).toBeLessThan(POLL_MS + 500 * TIMING_SCALE);
     } finally {
       await runner.stop();
     }

@@ -33,6 +33,8 @@ import {
 
 type Handler = (request: IncomingMessage, response: ServerResponse) => void;
 
+/** CI sets TIMING_SCALE: a shared CI runner is several times slower than a developer machine. */
+const TIMING_SCALE = Number(process.env.TIMING_SCALE) || 1;
 const PUBLIC = '93.184.215.14';
 const PNG = pngBytes(128, 128);
 const SVG = Buffer.from(
@@ -927,7 +929,7 @@ describe('adversarial markup', () => {
     ['many comment openers', '<!--'.repeat(SIZE / 4)],
     ['unterminated quotes', `<link href="${'x'.repeat(SIZE)}`],
   ])('scans 128 KB of HTML with %s in under 50 ms', (_name, html) => {
-    expect(timed(() => pageLinks(html, 'https://brand.example/'))).toBeLessThan(50);
+    expect(timed(() => pageLinks(html, 'https://brand.example/'))).toBeLessThan(50 * TIMING_SCALE);
   });
 
   it.each([
@@ -940,7 +942,7 @@ describe('adversarial markup', () => {
   ])('checks 128 KB of SVG with %s in under 50 ms', (_name, svg) => {
     const bytes = Buffer.from(svg);
     let result = true;
-    expect(timed(() => (result = safeSvg(bytes)))).toBeLessThan(50);
+    expect(timed(() => (result = safeSvg(bytes)))).toBeLessThan(50 * TIMING_SCALE);
     expect(result).toBe(false);
   });
 });

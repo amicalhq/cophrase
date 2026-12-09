@@ -14,6 +14,9 @@ import {
   type OutgoingSanitizeOptions,
 } from '../src/index.ts';
 
+/** CI sets TIMING_SCALE: a shared CI runner is several times slower than a developer machine. */
+const TIMING_SCALE = Number(process.env['TIMING_SCALE']) || 1;
+
 const outgoing = createOutgoingSanitizer();
 const API = 'https://mail.example.test';
 const none: OutgoingSanitizeOptions = { resolveLocal: () => null, localOrigins: [API] };
@@ -312,21 +315,25 @@ describe('outgoing: caps and helpers', () => {
     expect(outgoing.sanitize('<div>'.repeat(300), none)).toEqual({ ok: false, reason: 'too-deep' });
   });
 
-  it('stays linear on many lines, long blank runs and long dotted hosts', () => {
-    const cases = [
-      '<p>a</p><br>'.repeat(40_000),
-      `<pre>${'x \n'.repeat(100_000)}${' '.repeat(100_000)}y</pre>`,
-      `<img src="https://a${'.'.repeat(50_000)}b/x.png"><a href="https://ok.test/${'//'.repeat(20_000)}">x</a>`,
-      `<blockquote>${'<p>q</p>'.repeat(20_000)}</blockquote>`,
-    ];
-    // Quadratic work on these inputs takes minutes. The budget leaves room for a shared CI runner,
-    // where one case took 3.2 s; on a developer machine the four together take about 1 s.
-    for (const html of cases) {
-      const t = performance.now();
-      outgoing.sanitize(html, none);
-      expect(performance.now() - t, html.slice(0, 40)).toBeLessThan(15_000);
-    }
-  });
+  it(
+    'stays linear on many lines, long blank runs and long dotted hosts',
+    () => {
+      const cases = [
+        '<p>a</p><br>'.repeat(40_000),
+        `<pre>${'x \n'.repeat(100_000)}${' '.repeat(100_000)}y</pre>`,
+        `<img src="https://a${'.'.repeat(50_000)}b/x.png"><a href="https://ok.test/${'//'.repeat(20_000)}">x</a>`,
+        `<blockquote>${'<p>q</p>'.repeat(20_000)}</blockquote>`,
+      ];
+      // Quadratic work on these inputs takes minutes; on a developer machine the four together take
+      // about 1 s. The test timeout holds all four budgets (Vitest's default is 5 s).
+      for (const html of cases) {
+        const t = performance.now();
+        outgoing.sanitize(html, none);
+        expect(performance.now() - t, html.slice(0, 40)).toBeLessThan(3000 * TIMING_SCALE);
+      }
+    },
+    4 * 3000 * TIMING_SCALE,
+  );
 
   it('is not re-entrant', () => {
     expect(() =>

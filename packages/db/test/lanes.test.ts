@@ -16,6 +16,9 @@ import {
 } from '../src/lanes.ts';
 import { DRIVERS } from './drivers.ts';
 
+/** CI sets TIMING_SCALE: a shared CI runner is several times slower than a developer machine. */
+const TIMING_SCALE = Number(process.env.TIMING_SCALE) || 1;
+
 const rows = <T>(result: unknown) => (result as { rows: T[] }).rows;
 
 function causeChain(error: unknown): string {
@@ -321,9 +324,11 @@ describe('UI reads during a stream of background batches (PGlite)', () => {
       expect(holds.length).toBeGreaterThan(20);
       // A read waits for at most the batch running when it arrives: its latency tracks the
       // batch durations, never a queue of them.
-      expect(p95).toBeLessThanOrEqual(report.batchP95 + 25);
-      expect(report.readMax).toBeLessThanOrEqual(report.batchMax + 40);
-      expect(stats.interactive.waitMaxMs).toBeLessThanOrEqual(stats.background.holdMaxMs + 15);
+      expect(p95).toBeLessThanOrEqual(report.batchP95 + 25 * TIMING_SCALE);
+      expect(report.readMax).toBeLessThanOrEqual(report.batchMax + 40 * TIMING_SCALE);
+      expect(stats.interactive.waitMaxMs).toBeLessThanOrEqual(
+        stats.background.holdMaxMs + 15 * TIMING_SCALE,
+      );
       // With batches near the 50 ms target (an unloaded machine), p95 stays under 100 ms. A
       // heavily loaded test machine stretches every batch; the bound above still holds then.
       expect(report.batchP95 < 70 ? p95 : 0).toBeLessThan(100);

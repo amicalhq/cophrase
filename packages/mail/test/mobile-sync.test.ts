@@ -44,6 +44,8 @@ import {
   otherIdentity,
 } from './helpers.ts';
 
+/** CI sets TIMING_SCALE: a shared CI runner is several times slower than a developer machine. */
+const TIMING_SCALE = Number(process.env.TIMING_SCALE) || 1;
 const DAY = 86_400_000;
 const NOW = Date.UTC(2026, 10, 20);
 /** The window's start: 30 days back. */
@@ -414,9 +416,9 @@ for (const driver of DRIVERS) {
           sanitize: passThroughSanitize,
           fetchBody: () =>
             new Promise((resolve) =>
-              setTimeout(() => resolve({ html: '<p>slow</p>', text: 'slow' }), 200),
+              setTimeout(() => resolve({ html: '<p>slow</p>', text: 'slow' }), 200 * TIMING_SCALE),
             ),
-          bodyPrefetchTimeMs: 300,
+          bodyPrefetchTimeMs: 300 * TIMING_SCALE,
         },
         identity,
       );
@@ -435,9 +437,9 @@ for (const driver of DRIVERS) {
           payload: { messageIds: slowIds },
         });
         const body = BodyPrefetchResponse.parse(response.json());
-        // 200 ms each against 300 ms: the second starts while up to 100 ms of rendering and storing
-        // the first fits in the budget (a shared CI runner needed more than 20 ms), and a third
-        // never starts; the rest wait for the next request.
+        // 200 ms each against 300 ms, both times TIMING_SCALE: the second starts while up to 100 ms
+        // of rendering and storing the first fits in the budget, and a third never starts; the rest
+        // wait for the next request.
         expect(body.bodies.map((entry) => entry.messageId)).toEqual(slowIds.slice(0, 2));
         expect(body.missing).toEqual(slowIds.slice(2));
         expect(BODY_PREFETCH_MAX_MS).toBe(10_000);

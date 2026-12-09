@@ -9,6 +9,9 @@ import {
   type OverlaidInstance,
 } from './overlay.ts';
 
+/** CI sets TIMING_SCALE: a shared CI runner is several times slower than a developer machine. */
+const TIMING_SCALE = Number(process.env.TIMING_SCALE) || 1;
+
 // Daily 09:00–09:30 in New York from Mon 2025-01-06 (14:00Z).
 const SERIES: SeriesInput = {
   start: { instant: '2025-01-06T14:00:00Z', timeZone: 'America/New_York' },
@@ -105,7 +108,7 @@ describe('orphan check budget', () => {
     }));
     const started = performance.now();
     const result = overlayExceptions(expanded.occurrences, strays, [], WINDOW, { series: SERIES });
-    expect(performance.now() - started).toBeLessThan(1000);
+    expect(performance.now() - started).toBeLessThan(1000 * TIMING_SCALE);
     expect(result.orphans.length).toBeLessThanOrEqual(MAX_ORIGINAL_CHECKS);
     // Unchecked ones count as verified and are shown.
     expect(

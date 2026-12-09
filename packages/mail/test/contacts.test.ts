@@ -36,6 +36,8 @@ import {
   otherIdentity,
 } from './helpers.ts';
 
+/** CI sets TIMING_SCALE: a shared CI runner is several times slower than a developer machine. */
+const TIMING_SCALE = Number(process.env.TIMING_SCALE) || 1;
 const DAY = 86_400_000;
 
 for (const driver of DRIVERS) {
@@ -446,7 +448,7 @@ for (const driver of DRIVERS) {
         }
         timings.sort((a, b) => a - b);
         const p95 = timings[Math.floor(timings.length * 0.95)]!;
-        expect(p95).toBeLessThan(50);
+        expect(p95).toBeLessThan(50 * TIMING_SCALE);
       },
     );
   });

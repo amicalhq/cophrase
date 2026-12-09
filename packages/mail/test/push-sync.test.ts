@@ -17,6 +17,8 @@ import { DRIVERS, createMailDatabase } from './helpers.ts';
 import { collectingLog, pushHarness, type PushHarness } from './push-helpers.ts';
 import { recent } from './sync-helpers.ts';
 
+/** CI sets TIMING_SCALE: a shared CI runner is several times slower than a developer machine. */
+const TIMING_SCALE = Number(process.env.TIMING_SCALE) || 1;
 const MINUTE = 60_000;
 const DAY = 86_400_000;
 const alice = { name: 'Alice', email: 'alice@example.com' };
@@ -54,7 +56,10 @@ for (const driver of DRIVERS) {
     }
 
     /** Runs due jobs until `done` holds; the elapsed time. */
-    async function drainUntil(done: () => Promise<boolean>, timeoutMs = 5000): Promise<number> {
+    async function drainUntil(
+      done: () => Promise<boolean>,
+      timeoutMs = 5000 * TIMING_SCALE,
+    ): Promise<number> {
       const runner = createJobRunner({ db: handle.db, jobs: h.sync.jobs, pollIntervalMs: 10 });
       const started = Date.now();
       while (!(await done())) {
@@ -107,7 +112,7 @@ for (const driver of DRIVERS) {
 
         await notify();
         const elapsed = await drainUntil(async () => (await live(mailboxId)).length === 2);
-        expect(elapsed).toBeLessThan(5000);
+        expect(elapsed).toBeLessThan(5000 * TIMING_SCALE);
       });
     }
 

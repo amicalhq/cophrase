@@ -30,7 +30,9 @@ import { apply, C } from './writeback-helpers.ts';
 const TOTAL_MESSAGES = 2500;
 const CHANGES = 20;
 const SPACING_MS = 500;
-const P95_TARGET_MS = DUE_MS + 5000;
+/** CI sets TIMING_SCALE: a shared CI runner is several times slower than a developer machine. */
+const TIMING_SCALE = Number(process.env.TIMING_SCALE) || 1;
+const P95_TARGET_MS = DUE_MS + 5000 * TIMING_SCALE;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const providerDelay = () => sleep(150 + Math.random() * 250);

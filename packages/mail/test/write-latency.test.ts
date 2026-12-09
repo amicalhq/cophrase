@@ -25,8 +25,10 @@ import { syncHarness, type SyncHarness } from './sync-helpers.ts';
 
 const SCALE = 1;
 const TOTAL = 3000;
+/** CI sets TIMING_SCALE: a shared CI runner is several times slower than a developer machine. */
+const TIMING_SCALE = Number(process.env.TIMING_SCALE) || 1;
 /** Server-side target: keypress to provider-applied, p95. */
-const P95_TARGET_MS = 5000;
+const P95_TARGET_MS = 5000 * TIMING_SCALE;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 

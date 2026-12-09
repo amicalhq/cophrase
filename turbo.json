@@ -22,6 +22,7 @@
     "TEST_DATABASE_URL",
     "GREENMAIL",
     "PERF",
+    "TIMING_SCALE",
     "CI"
   ]
 }

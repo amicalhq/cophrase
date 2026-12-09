@@ -16,6 +16,9 @@ import { forAll } from './prng.test-helper.ts';
 import { referenceExpand } from './reference.test-helper.ts';
 import { zonedToInstant } from './zoned.ts';
 
+/** CI sets TIMING_SCALE: a shared CI runner is several times slower than a developer machine. */
+const TIMING_SCALE = Number(process.env.TIMING_SCALE) || 1;
+
 const WINDOW = { from: new Date('2025-01-01T00:00:00Z'), to: new Date('2026-01-01T00:00:00Z') };
 
 function series(
@@ -55,7 +58,7 @@ describe('step guard (backstop for ical.js inner loops)', () => {
         }),
       ).toThrow(IterationCapError),
     );
-    expect(ms).toBeLessThan(2000);
+    expect(ms).toBeLessThan(2000 * TIMING_SCALE);
   });
 
   it('stops it by deadline when the budget is huge', () => {
@@ -70,7 +73,7 @@ describe('step guard (backstop for ical.js inner loops)', () => {
         }),
       ).toThrow(IterationCapError),
     );
-    expect(ms).toBeLessThan(1000);
+    expect(ms).toBeLessThan(1000 * TIMING_SCALE);
   });
 
   it('leaves ical.js untouched outside a guarded call', () => {
@@ -126,7 +129,7 @@ describe('review regressions', () => {
       'FREQ=MONTHLY;INTERVAL=5;BYMONTH=1,2,4',
     ]) {
       const { value, ms } = timed(() => keys(rule));
-      expect([rule, value, ms < 200]).toEqual([rule, 'unsupported_rule', true]);
+      expect([rule, value, ms < 200 * TIMING_SCALE]).toEqual([rule, 'unsupported_rule', true]);
     }
   });
 
@@ -184,7 +187,7 @@ describe('rules ical.js loops on or misreads', () => {
       'FREQ=MONTHLY;BYMONTH=2;BYMONTHDAY=30',
     ]) {
       const { value, ms } = timed(() => keys(rule));
-      expect([rule, value, ms < 200]).toEqual([rule, ['2025-01-01'], true]);
+      expect([rule, value, ms < 200 * TIMING_SCALE]).toEqual([rule, ['2025-01-01'], true]);
     }
   });
 
@@ -309,7 +312,7 @@ describe('fuzz against the reference expander', () => {
           { from: new Date('2026-01-01T00:00:00Z'), to: new Date('2027-01-01T00:00:00Z') },
         ),
       );
-      expect([rule, ms < 400]).toEqual([rule, true]);
+      expect([rule, ms < 400 * TIMING_SCALE]).toEqual([rule, true]);
       if (!got.ok) return;
       accepted += 1;
       // Compare starts strictly inside the window, away from its edges.

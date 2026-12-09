@@ -5,6 +5,9 @@
 import { describe, expect, it } from 'vitest';
 import { ICS_LIMITS, parseItip, type ParseResult } from '../src/ics/index.ts';
 
+/** CI sets TIMING_SCALE: a shared CI runner is several times slower than a developer machine. */
+const TIMING_SCALE = Number(process.env.TIMING_SCALE) || 1;
+
 const CRLF = '\r\n';
 const ch = (code: number) => String.fromCharCode(code);
 
@@ -259,7 +262,7 @@ describe('parseItip: limits', () => {
     const invite = ok(
       parseItip(ics(event(['RRULE:FREQ=SECONDLY;COUNT=2000000000', 'RDATE:20261111T090000Z']))),
     );
-    expect(performance.now() - started).toBeLessThan(500);
+    expect(performance.now() - started).toBeLessThan(500 * TIMING_SCALE);
     expect(invite.recurrence).toEqual([
       'RRULE:FREQ=SECONDLY;COUNT=2000000000',
       'RDATE:20261111T090000Z',

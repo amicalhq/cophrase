@@ -18,6 +18,8 @@ import { DEFAULT_BUCKETS } from '../src/sync/adapters.ts';
 import { DRIVERS, createMailDatabase } from './helpers.ts';
 import { liveMessages, syncHarness, type SyncHarness } from './sync-helpers.ts';
 
+/** CI sets TIMING_SCALE: a shared CI runner is several times slower than a developer machine. */
+const TIMING_SCALE = Number(process.env.TIMING_SCALE) || 1;
 const SCALE = 10;
 const DAY = 86_400_000;
 
@@ -123,10 +125,10 @@ for (const driver of DRIVERS) {
       expect(response.json()).toMatchObject({ status: 'applied', result: { affected: 1 } });
       const tookMs = await until(
         () => Promise.resolve(!fake.getMessage(target)!.labelIds.includes('INBOX')),
-        10_000,
+        10_000 * TIMING_SCALE,
       );
       // The 2 s batching delay plus a poll; never the backfill's pace.
-      expect(tookMs).toBeLessThan(5_000);
+      expect(tookMs).toBeLessThan(2_000 + 3_000 * TIMING_SCALE);
       // The provider had not finished being listed when the write landed.
       expect((await liveMessages(handle, mailboxId)).length).toBeLessThan(total + 1);
 
