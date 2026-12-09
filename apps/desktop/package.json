@@ -65,6 +65,7 @@
     "@vitejs/plugin-react": "catalog:",
     "bumpp": "catalog:",
     "electron": "catalog:",
+    "electron-winstaller": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",

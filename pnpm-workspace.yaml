@@ -43,6 +43,7 @@ catalog:
   drizzle-kit: ^0.31.11
   drizzle-orm: ^0.45.4
   electron: ^45.2.1
+  electron-winstaller: 5.4.4
   eslint: ^9.39.5
   fastify: ^5.12.8
   '@scalar/fastify-api-reference': ^1.78.0
