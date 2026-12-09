@@ -48,7 +48,8 @@ export function urlDirectories(): Plugin {
     name: 'cophrase:url-directories',
     enforce: 'pre',
     transform(code, id) {
-      if (id.includes(`${sep}node_modules${sep}`) || !code.includes('import.meta.url')) return;
+      // Vite module ids use `/` on every platform, Windows included.
+      if (id.includes('/node_modules/') || !code.includes('import.meta.url')) return;
       let changed = false;
       const result = code.replace(PATTERN, (match, _quote, target: string) => {
         const absolute = resolve(dirname(id), target);

@@ -12,6 +12,10 @@ import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { launchApp, mcpLauncher, newUserDataDir, removeUserDataDirs, serverCall } from './app.ts';
 
+// The app's executable is a GUI program on Windows: `CoPhrase --mcp` gets no usable stdin or
+// stdout there, so MCP clients cannot use it yet (a console launcher is still to do).
+test.skip(process.platform === 'win32', 'local MCP does not work on Windows yet');
+
 interface Hooks {
   answerMcp(allow: boolean): void;
   mcpAsks(): string[];

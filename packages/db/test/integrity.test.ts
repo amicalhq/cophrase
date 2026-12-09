@@ -4,6 +4,7 @@ import { newId } from '@cophrase/ids';
 import { sql } from 'drizzle-orm';
 import {
   existsSync,
+  fstatSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -107,6 +108,29 @@ async function relationPath(db: Database, table: string): Promise<string> {
 }
 
 describe('openEmbeddedDatabase', () => {
+  // `/dev/fd` lists the process's open files on macOS and Linux.
+  it.skipIf(process.platform === 'win32')(
+    'leaves none of its files open when a damaged data directory fails to start',
+    async () => {
+      const dataDir = join(tempDir(), 'pglite');
+      const opened = await openEmbeddedDatabase({ dataDir, modules: [moduleA] });
+      await opened.handle.close();
+      const control = join(dataDir, 'global', 'pg_control');
+      truncateSync(control, 100);
+      await expect(createDatabase({ dataDir })).rejects.toThrow();
+      const { dev, ino } = statSync(control);
+      const open = readdirSync('/dev/fd').filter((fd) => {
+        try {
+          const stats = fstatSync(Number(fd));
+          return stats.dev === dev && stats.ino === ino;
+        } catch {
+          return false;
+        }
+      });
+      expect(open).toEqual([]);
+    },
+  );
+
   it('creates, migrates and reopens a data directory', async () => {
     const root = tempDir();
     const dataDir = join(root, 'pglite');

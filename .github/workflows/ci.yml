@@ -123,4 +123,16 @@ jobs:
 
       - name: Test packaged desktop app
         working-directory: apps/desktop
+        env:
+          # Writes the app's stdout and stderr to the log: a start-up error that quits the app
+          # shows only there.
+          DEBUG: pw:browser
         run: pnpm exec playwright test
+
+      - name: Upload e2e results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results-${{ matrix.os }}-${{ matrix.arch }}
+          path: apps/desktop/test-results
+          retention-days: 7

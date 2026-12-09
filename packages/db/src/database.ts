@@ -133,7 +133,15 @@ export async function createDatabase(config: DatabaseConfig): Promise<DatabaseHa
     postgresqlconf: [...EMBEDDED_POSTGRES_SETTINGS],
     ...(useTemplate ? { loadDataDir: new Blob([new Uint8Array(config.template!)]) } : {}),
   });
-  await client.waitReady;
+  try {
+    await client.waitReady;
+  } catch (error) {
+    // A start that fails (a damaged data directory) keeps the files it opened open, and `close()`
+    // needs a started database. Windows cannot move a directory aside for a rebuild while a file
+    // in it is open.
+    await client.fs?.closeFs().catch(() => {});
+    throw error;
+  }
   return embeddedHandle(client, dataDir, config.runtime);
 }
 

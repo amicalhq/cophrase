@@ -3,44 +3,46 @@
 // jsdom (used by the HTML sanitizer) reads files next to its own sources: the default
 // stylesheet at module load and the synchronous-XHR worker path. Bundling moves the code, so
 // this plugin inlines the stylesheet and replaces the worker path (the sanitizer never makes a
-// synchronous XHR). The build fails if jsdom changes these lines, rather than the packaged app
-// failing at startup.
+// synchronous XHR). The build fails if jsdom changes these lines or a rewrite does not run,
+// rather than the packaged app failing at startup.
 import { readFileSync } from 'node:fs';
-import { dirname, resolve, sep } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 
 const STYLESHEET =
   /fs\.readFileSync\(\s*path\.resolve\(__dirname,\s*"\.\.\/\.\.\/\.\.\/browser\/default-stylesheet\.css"\),\s*\{\s*encoding:\s*"utf-8"\s*\}\s*\)/;
 const SYNC_WORKER = /require\.resolve\("\.\/xhr-sync-worker\.js"\)/;
 
+/** File names a rewritten bundle no longer holds. */
+const ASSETS = ['default-stylesheet.css', 'xhr-sync-worker.js'];
+
 export function jsdomAssets(): Plugin {
-  let seen = 0;
   return {
     name: 'cophrase:jsdom-assets',
     enforce: 'pre',
-    buildStart() {
-      seen = 0;
-    },
     transform(code, id) {
-      if (!id.includes(`${sep}jsdom${sep}lib${sep}`)) return undefined;
-      if (id.endsWith(`${sep}computed-style.js`)) {
+      // Vite module ids use `/` on every platform, Windows included.
+      if (!id.includes('/jsdom/lib/')) return undefined;
+      if (id.endsWith('/computed-style.js')) {
         if (!STYLESHEET.test(code)) throw new Error('jsdom default stylesheet load changed');
         const css = readFileSync(
           resolve(dirname(id), '../../../browser/default-stylesheet.css'),
           'utf8',
         );
-        seen += 1;
         return code.replace(STYLESHEET, JSON.stringify(css));
       }
-      if (id.endsWith(`${sep}XMLHttpRequest-impl.js`)) {
+      if (id.endsWith('/XMLHttpRequest-impl.js')) {
         if (!SYNC_WORKER.test(code)) throw new Error('jsdom sync XHR worker path changed');
-        seen += 1;
         return code.replace(SYNC_WORKER, JSON.stringify('xhr-sync-worker-unavailable.js'));
       }
       return undefined;
     },
-    buildEnd(error) {
-      if (!error && seen > 0 && seen < 2) throw new Error('jsdom assets: expected both rewrites');
+    // A rewrite that did not run (jsdom moved the file, or its module id did not match) leaves
+    // the file name in the output.
+    renderChunk(code) {
+      const left = ASSETS.find((asset) => code.includes(asset));
+      if (left) throw new Error(`jsdom assets: the bundle still loads ${left} from disk`);
+      return null;
     },
   };
 }
@@ -59,7 +61,7 @@ export function createRequireJson(): Plugin {
     name: 'cophrase:create-require-json',
     enforce: 'pre',
     transform(code, id) {
-      if (!id.includes(`${sep}node_modules${sep}`) || !CREATE_REQUIRE.test(code)) return undefined;
+      if (!id.includes('/node_modules/') || !CREATE_REQUIRE.test(code)) return undefined;
       const imports: string[] = [];
       const result = code.replace(REQUIRE_JSON, (_match, _quote, specifier: string) => {
         const name = `__cophraseJson${imports.length}`;

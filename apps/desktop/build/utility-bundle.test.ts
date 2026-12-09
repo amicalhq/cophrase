@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { build } from 'vite';
 import { afterAll, describe, expect, it } from 'vitest';
+import { jsdomAssets } from './jsdom-assets.ts';
 import { utilityPlugins } from './utility-plugins.ts';
 
 const run = promisify(execFile);
@@ -56,5 +57,26 @@ describe('utility bundle', () => {
     const { stdout } = await run(process.execPath, [runner], { cwd: work });
     expect(stdout).toContain('<b>bold</b>');
     expect(stdout).not.toContain('onerror');
+  }, 120_000);
+
+  it('fails the build when the bundle still loads a jsdom asset from disk', async () => {
+    const work = await mkdtemp(join(tmpdir(), 'cophrase-bundle-'));
+    dirs.push(work);
+    // As jsdom's own line would stay if its rewrite did not run.
+    const entry = join(work, 'entry.js');
+    await writeFile(entry, `export const sheet = '../../../browser/default-stylesheet.css';\n`);
+    await expect(
+      build({
+        configFile: false,
+        logLevel: 'silent',
+        root: work,
+        plugins: [jsdomAssets()],
+        build: {
+          lib: { entry, formats: ['cjs'], fileName: () => 'entry.cjs' },
+          outDir: join(work, 'out'),
+          minify: false,
+        },
+      }),
+    ).rejects.toThrow('the bundle still loads default-stylesheet.css from disk');
   }, 120_000);
 });
