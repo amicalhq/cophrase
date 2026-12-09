@@ -319,10 +319,12 @@ describe('outgoing: caps and helpers', () => {
       `<img src="https://a${'.'.repeat(50_000)}b/x.png"><a href="https://ok.test/${'//'.repeat(20_000)}">x</a>`,
       `<blockquote>${'<p>q</p>'.repeat(20_000)}</blockquote>`,
     ];
+    // Quadratic work on these inputs takes minutes. The budget leaves room for a shared CI runner,
+    // where one case took 3.2 s; on a developer machine the four together take about 1 s.
     for (const html of cases) {
       const t = performance.now();
       outgoing.sanitize(html, none);
-      expect(performance.now() - t, html.slice(0, 40)).toBeLessThan(3000);
+      expect(performance.now() - t, html.slice(0, 40)).toBeLessThan(15_000);
     }
   });
 
