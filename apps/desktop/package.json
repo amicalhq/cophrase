@@ -6,6 +6,11 @@
   "license": "AGPL-3.0-only",
   "description": "CoPhrase desktop app",
   "productName": "CoPhrase",
+  "author": {
+    "name": "CoPhrase",
+    "email": "help@cophrase.ai",
+    "url": "https://cophrase.ai"
+  },
   "main": ".vite/build/main.cjs",
   "exports": {
     "./main": "./src/main/start.ts",

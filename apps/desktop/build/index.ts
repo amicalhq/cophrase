@@ -158,8 +158,6 @@ export function createForgeConfig({ projectDir }: ForgeConfigOptions): ForgeConf
       new MakerDMG({ format: 'ULFO' }, ['darwin']),
       new MakerSquirrel({
         name: 'CoPhrase',
-        // The installer's NuGet package requires authors; the app's package.json has no author.
-        authors: 'CoPhrase',
         setupIcon: `${icon}.ico`,
         ...(sign
           ? {
