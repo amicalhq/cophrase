@@ -414,9 +414,9 @@ for (const driver of DRIVERS) {
           sanitize: passThroughSanitize,
           fetchBody: () =>
             new Promise((resolve) =>
-              setTimeout(() => resolve({ html: '<p>slow</p>', text: 'slow' }), 80),
+              setTimeout(() => resolve({ html: '<p>slow</p>', text: 'slow' }), 200),
             ),
-          bodyPrefetchTimeMs: 100,
+          bodyPrefetchTimeMs: 300,
         },
         identity,
       );
@@ -435,7 +435,9 @@ for (const driver of DRIVERS) {
           payload: { messageIds: slowIds },
         });
         const body = BodyPrefetchResponse.parse(response.json());
-        // 80 ms each against 100 ms: two are reached, the rest wait for the next request.
+        // 200 ms each against 300 ms: the second starts while up to 100 ms of rendering and storing
+        // the first fits in the budget (a shared CI runner needed more than 20 ms), and a third
+        // never starts; the rest wait for the next request.
         expect(body.bodies.map((entry) => entry.messageId)).toEqual(slowIds.slice(0, 2));
         expect(body.missing).toEqual(slowIds.slice(2));
         expect(BODY_PREFETCH_MAX_MS).toBe(10_000);
