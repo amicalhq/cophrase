@@ -1,13 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from 'vitest';
-import { expandSeries, type ExpandWindow, type Occurrence, type SeriesInput } from './expand.ts';
+import {
+  DEADLINE_MS,
+  expandSeries,
+  type ExpandWindow,
+  type Occurrence,
+  type SeriesInput,
+} from './expand.ts';
 import { RFC5545_EXAMPLES } from './fixtures/rfc5545.ts';
 import { formatLocal, parseDate, parseLocal } from './local.ts';
 import { forAll } from './prng.test-helper.ts';
 import { referenceExpand } from './reference.test-helper.ts';
 import { instantToZoned, resolveZoned, zonedToInstant } from './zoned.ts';
 
+/** CI sets TIMING_SCALE: a shared CI runner is several times slower than a developer machine. */
+const TIMING_SCALE = Number(process.env.TIMING_SCALE) || 1;
 const NY = 'America/New_York';
 
 function timed(zone: string, start: string, minutes: number, recurrence: string[]): SeriesInput {
@@ -462,9 +470,12 @@ describe('failures and caps', () => {
 
   it('stops at the iteration cap when a rule cannot reach the window', () => {
     // COUNT counts from DTSTART, so these cannot fast-forward: ~219,000 hours and ~118,000 days.
+    // The cap must decide, not the wall-clock deadline (a slow machine reaches that first).
+    const deadlineMs = DEADLINE_MS * TIMING_SCALE;
     const hourly = expandSeries(
       timed(NY, '2000-01-01T09:00', 1, ['RRULE:FREQ=HOURLY;COUNT=10000000']),
       windowIn(NY, '2025-01-01', '2025-01-08'),
+      { deadlineMs },
     );
     expect(!hourly.ok && hourly.reason).toBe('iteration_cap');
     expect(!hourly.ok && hourly.cacheable).toBe(true);
@@ -474,6 +485,7 @@ describe('failures and caps', () => {
         'RRULE:FREQ=DAILY;BYMONTH=1,2,3,4,5,6,7,8,9,10,11,12;COUNT=10000000',
       ]),
       windowIn(NY, '2025-01-01', '2025-01-08'),
+      { deadlineMs },
     );
     expect(!old.ok && old.reason).toBe('iteration_cap');
     const tight = expandSeries(

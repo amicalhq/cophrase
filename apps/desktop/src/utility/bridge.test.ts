@@ -60,5 +60,5 @@ describe('bridgeClient events', () => {
       await server.close();
       await server.database.close();
     }
-  });
+  }, 60_000);
 });
