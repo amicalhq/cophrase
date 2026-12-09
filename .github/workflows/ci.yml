@@ -1,0 +1,122 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Type Check, Lint and Tests
+    # Linux, not macOS: in CI the IMAP tests must start GreenMail in Docker, and the macOS
+    # runners have no Docker.
+    runs-on: ubuntu-latest
+
+    services:
+      # In CI the Postgres tests may not be skipped (TEST_DATABASE_URL).
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          # Keep aligned with .github/workflows/release.yml
+          node-version: '24.21.0'
+
+      - name: Setup pnpm
+        # The version comes from packageManager in package.json.
+        uses: pnpm/action-setup@v6
+        with:
+          cache: true
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type check
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Format check
+        run: pnpm format:check
+
+      - name: Test
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+        # Two packages at a time: each PGlite-backed test file peaks near 1.6 GB.
+        run: pnpm test --concurrency=2
+
+  build_desktop:
+    name: Build Desktop (${{ matrix.os }} ${{ matrix.arch }})
+    needs: checks
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos
+            arch: arm64
+            runner: macos-latest
+          - os: windows
+            arch: x64
+            runner: windows-2025-vs2026
+          - os: windows
+            arch: arm64
+            runner: windows-11-vs2026-arm
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          # Keep aligned with .github/workflows/release.yml
+          node-version: '24.21.0'
+          architecture: ${{ matrix.arch }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          cache: true
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Package desktop app (no signing)
+        working-directory: apps/desktop
+        env:
+          # A package Playwright can drive (the inspector fuse stays on).
+          COPHRASE_E2E_PACKAGE: '1'
+        run: pnpm package
+
+      - name: Test packaged desktop app
+        working-directory: apps/desktop
+        run: pnpm exec playwright test

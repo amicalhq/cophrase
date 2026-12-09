@@ -63,6 +63,7 @@
     "@tailwindcss/vite": "catalog:",
     "@types/node": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "bumpp": "catalog:",
     "electron": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
